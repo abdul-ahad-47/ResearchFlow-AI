@@ -1,0 +1,290 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCitationStyle(style) {
+      return style is string && style in ['APA', 'IEEE', 'MLA', 'Chicago'];
+    }
+
+    function isValidProjectStatus(status) {
+      return status is string && status in ['draft', 'running', 'needs_revision', 'awaiting_approval', 'approved', 'failed'];
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'defaultCitationStyle', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'institution', 'defaultCitationStyle', 'politeEmail', 'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+      && (!('institution' in data) || (data.institution is string && data.institution.size() <= 200))
+      && isValidCitationStyle(data.defaultCitationStyle)
+      && (!('politeEmail' in data) || (data.politeEmail is string && data.politeEmail.size() <= 254))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchProject(data, projectId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'topic', 'domain', 'citationStyle',
+        'hasEmpiricalData', 'status', 'userApproved', 'workflowRunCount',
+        'currentPhase', 'sourceCount', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'topic', 'domain', 'citationStyle',
+        'methodologyPreference', 'hasEmpiricalData', 'empiricalDataSummary',
+        'selectedModel', 'targetSourceCount', 'enabledApis',
+        'searchQueries', 'focusAreas', 'shouldSearchArxiv', 'lastError',
+        'status', 'userApproved', 'workflowRunCount', 'currentPhase',
+        'planSummary', 'agentStates', 'literatureReview', 'gapAnalysis',
+        'paper', 'verificationReport', 'sourceCount', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == projectId
+      && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+      && data.topic is string && data.topic.size() >= 3 && data.topic.size() <= 500
+      && data.domain is string && data.domain.size() >= 2 && data.domain.size() <= 120
+      && isValidCitationStyle(data.citationStyle)
+      && (!('methodologyPreference' in data) || (data.methodologyPreference is string && data.methodologyPreference.size() <= 250))
+      && data.hasEmpiricalData is bool
+      && (!('empiricalDataSummary' in data) || (data.empiricalDataSummary is string && data.empiricalDataSummary.size() <= 8000))
+      && (!('selectedModel' in data) || (data.selectedModel is string && data.selectedModel.size() <= 80))
+      && (!('targetSourceCount' in data) || (data.targetSourceCount is int && data.targetSourceCount >= 3 && data.targetSourceCount <= 30))
+      && (!('enabledApis' in data) || data.enabledApis is map)
+      && (!('searchQueries' in data) || (data.searchQueries is list && data.searchQueries.size() <= 6))
+      && (!('focusAreas' in data) || (data.focusAreas is list && data.focusAreas.size() <= 10))
+      && (!('shouldSearchArxiv' in data) || data.shouldSearchArxiv is bool)
+      && (!('lastError' in data) || data.lastError == null || data.lastError is map)
+      && isValidProjectStatus(data.status)
+      && data.userApproved is bool
+      && data.workflowRunCount is int && data.workflowRunCount >= 0 && data.workflowRunCount <= 100
+      && data.currentPhase is string && data.currentPhase.size() >= 1 && data.currentPhase.size() <= 120
+      && (!('planSummary' in data) || (data.planSummary is string && data.planSummary.size() <= 6000))
+      && (!('agentStates' in data) || data.agentStates is map)
+      && (!('literatureReview' in data) || data.literatureReview is map)
+      && (!('gapAnalysis' in data) || data.gapAnalysis is map)
+      && (!('paper' in data) || data.paper is map)
+      && (!('verificationReport' in data) || data.verificationReport is map)
+      && data.sourceCount is int && data.sourceCount >= 0 && data.sourceCount <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchSource(data, projectId, sourceId) {
+      return data.keys().hasAll([
+        'id', 'projectId', 'ownerId', 'title', 'authors',
+        'publicationDate', 'year', 'doi', 'url', 'sourceApi',
+        'contentDepth', 'abstract', 'doiVerified', 'includedInPaper', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'projectId', 'ownerId', 'title', 'authors',
+        'publicationDate', 'year', 'doi', 'url', 'sourceApi',
+        'contentDepth', 'abstract', 'extractedNotes', 'venue',
+        'citationCount', 'doiVerified', 'doiVerificationNote',
+        'includedInPaper', 'createdAt'
+      ])
+      && isValidId(data.id) && data.id == sourceId
+      && isValidId(data.projectId) && data.projectId == projectId
+      && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 600
+      && data.authors is list && data.authors.size() <= 40
+      && (data.authors.size() == 0 || (data.authors[0] is string && data.authors[0].size() <= 150))
+      && data.publicationDate is string && data.publicationDate.size() <= 40
+      && data.year is int && data.year >= 0 && data.year <= 2100
+      && data.doi is string && data.doi.size() <= 200
+      && data.url is string && data.url.size() <= 800
+      && data.sourceApi is string && data.sourceApi in ['openalex', 'crossref', 'arxiv', 'semantic_scholar', 'uploaded_pdf']
+      && data.contentDepth is string && data.contentDepth in ['metadata_only', 'abstract_available', 'full_text_uploaded']
+      && data.abstract is string && data.abstract.size() <= 16000
+      && (!('extractedNotes' in data) || (data.extractedNotes is string && data.extractedNotes.size() <= 10000))
+      && (!('venue' in data) || (data.venue is string && data.venue.size() <= 300))
+      && (!('citationCount' in data) || (data.citationCount is int && data.citationCount >= 0 && data.citationCount <= 10000000))
+      && data.doiVerified is bool
+      && (!('doiVerificationNote' in data) || (data.doiVerificationNote is string && data.doiVerificationNote.size() <= 500))
+      && data.includedInPaper is bool
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAgentLog(data, projectId, logId) {
+      return data.keys().hasAll([
+        'id', 'projectId', 'ownerId', 'agent', 'status', 'message', 'attempt', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'projectId', 'ownerId', 'agent', 'status', 'message', 'attempt', 'createdAt'
+      ])
+      && isValidId(data.id) && data.id == logId
+      && isValidId(data.projectId) && data.projectId == projectId
+      && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+      && data.agent is string && data.agent in ['manager', 'research', 'literature', 'gap', 'writing', 'verification']
+      && data.status is string && data.status in ['waiting', 'running', 'completed', 'failed', 'needs_revision']
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 1200
+      && data.attempt is int && data.attempt >= 1 && data.attempt <= 20
+      && data.createdAt is timestamp;
+    }
+
+    function ownsParentProject(projectId) {
+      return isValidId(projectId)
+        && exists(/databases/$(database)/documents/projects/$(projectId))
+        && get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Collection: /users/{userId} (PII Isolated to Owner) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'institution', 'defaultCitationStyle', 'politeEmail', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // --- Collection: /projects/{projectId} ---
+    match /projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidResearchProject(incoming(), projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().userApproved == false;
+
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && existing().ownerId == request.auth.uid
+        && isValidResearchProject(incoming(), projectId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Reopen an approved project before editing
+          (
+            existing().status == 'approved'
+            && existing().userApproved == true
+            && incoming().status == 'awaiting_approval'
+            && incoming().userApproved == false
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'userApproved', 'updatedAt'])
+          )
+          ||
+          // All other mutations require project not to be locked in terminal approved state
+          (
+            !(existing().status == 'approved' && existing().userApproved == true)
+            && (
+              // Action 2: Workflow orchestration update (agents, literature, gap, paper, verification, recovery)
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'selectedModel', 'targetSourceCount', 'enabledApis',
+                'searchQueries', 'focusAreas', 'shouldSearchArxiv', 'lastError',
+                'status', 'workflowRunCount', 'currentPhase', 'planSummary',
+                'agentStates', 'literatureReview', 'gapAnalysis', 'paper',
+                'verificationReport', 'sourceCount', 'updatedAt'
+              ])
+              ||
+              // Action 3: Researcher edits manuscript or metadata
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'topic', 'domain', 'citationStyle', 'methodologyPreference',
+                'hasEmpiricalData', 'empiricalDataSummary', 'paper', 'updatedAt'
+              ])
+              ||
+              // Action 4: Researcher approves final draft
+              (
+                incoming().status == 'approved'
+                && incoming().userApproved == true
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'userApproved', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+
+      // --- Subcollection: /projects/{projectId}/sources/{sourceId} ---
+      match /sources/{sourceId} {
+        allow get: if isSignedIn() && isValidId(sourceId) && existing().ownerId == request.auth.uid && ownsParentProject(projectId);
+        allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(sourceId)
+          && isValidResearchSource(incoming(), projectId, sourceId)
+          && incoming().createdAt == request.time
+          && ownsParentProject(projectId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(sourceId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentProject(projectId)
+          && isValidResearchSource(incoming(), projectId, sourceId)
+          && incoming().id == existing().id
+          && incoming().projectId == existing().projectId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'includedInPaper', 'doiVerified', 'doiVerificationNote', 'extractedNotes'
+          ]);
+
+        allow delete: if isVerifiedUser() && isValidId(sourceId) && existing().ownerId == request.auth.uid && ownsParentProject(projectId);
+      }
+
+      // --- Subcollection: /projects/{projectId}/agentLogs/{logId} ---
+      match /agentLogs/{logId} {
+        allow get: if isSignedIn() && isValidId(logId) && existing().ownerId == request.auth.uid && ownsParentProject(projectId);
+        allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(logId)
+          && isValidAgentLog(incoming(), projectId, logId)
+          && incoming().createdAt == request.time
+          && ownsParentProject(projectId);
+
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(logId) && existing().ownerId == request.auth.uid && ownsParentProject(projectId);
+      }
+    }
+  }
+}

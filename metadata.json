@@ -1,0 +1,6 @@
+{
+  "name": "ResearchFlow AI",
+  "description": "Multi-agent academic research paper generator with real OpenAlex, Crossref, and arXiv literature discovery, citation verification, and structured PDF export.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

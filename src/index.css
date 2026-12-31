@@ -1,0 +1,458 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    scroll-behavior: smooth;
+    background: #f5f5f5;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background: #050505;
+  }
+
+  body {
+    min-width: 320px;
+    background: #f5f5f5;
+    color: #111111;
+  }
+
+  html.dark body {
+    background: #050505;
+    color: #ffffff;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  html.dark button:focus-visible,
+  html.dark a:focus-visible,
+  html.dark input:focus-visible,
+  html.dark select:focus-visible,
+  html.dark textarea:focus-visible,
+  html.dark summary:focus-visible {
+    outline-color: #ffffff;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rf-liquid-fallback {
+  background:
+    radial-gradient(42rem 30rem at 12% 9%, rgb(0 0 0 / 0.06), transparent 72%),
+    radial-gradient(40rem 32rem at 92% 78%, rgb(0 0 0 / 0.04), transparent 70%),
+    radial-gradient(26rem 22rem at 62% 4%, rgb(255 255 255 / 0.14), transparent 72%);
+  animation: rf-liquid-drift 26s ease-in-out infinite alternate;
+}
+
+.rf-ocean-atmosphere {
+  background:
+    radial-gradient(ellipse 80% 54% at 52% 105%, rgb(51 51 51 / 0.12), transparent 72%),
+    radial-gradient(ellipse 65% 58% at 86% 16%, rgb(196 196 196 / 0.34), transparent 76%),
+    radial-gradient(ellipse 65% 58% at 8% 72%, rgb(255 255 255 / 0.42), transparent 78%),
+    linear-gradient(155deg, #f5f5f5 0%, #eaeaea 54%, #f5f5f5 100%);
+}
+
+html.dark .rf-ocean-atmosphere {
+  background:
+    radial-gradient(ellipse 80% 54% at 52% 105%, rgb(255 255 255 / 0.1), transparent 72%),
+    radial-gradient(ellipse 65% 58% at 86% 16%, rgb(255 255 255 / 0.06), transparent 76%),
+    radial-gradient(ellipse 65% 58% at 8% 72%, rgb(255 255 255 / 0.04), transparent 78%),
+    linear-gradient(155deg, #050505 0%, #0a0a0a 54%, #050505 100%);
+}
+
+.rf-ocean-canvas {
+  mix-blend-mode: multiply;
+}
+
+html.dark .rf-ocean-canvas {
+  mix-blend-mode: screen;
+}
+
+.rf-ocean-contrast {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.03), transparent 18rem);
+}
+
+html.dark .rf-ocean-contrast {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.2), transparent 18rem);
+}
+
+.rf-morning-copy-surface {
+  position: relative;
+  isolation: isolate;
+}
+
+.rf-morning-copy-surface::before {
+  content: '';
+  position: absolute;
+  inset: -1rem -1.25rem;
+  z-index: -1;
+  border: 1px solid rgb(255 255 255 / 0.65);
+  border-radius: 1.25rem;
+  background: rgb(245 245 245 / 0.78);
+  box-shadow: 0 12px 34px rgb(51 51 51 / 0.06);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+html.dark .rf-morning-copy-surface::before {
+  display: none;
+}
+
+.rf-app-root {
+  --rf-main-surface: rgb(255 255 255 / 0.15);
+  --rf-card-surface: rgb(255 255 255 / 0.76);
+  --rf-secondary-surface: rgb(255 255 255 / 0.68);
+  --rf-sidebar-surface: rgb(255 255 255 / 0.65);
+  --rf-navigation-surface: rgb(255 255 255 / 0.6);
+  --rf-input-surface: rgb(255 255 255 / 0.85);
+  --rf-border: rgb(255 255 255 / 0.55);
+  --rf-text-primary: #111111;
+  --rf-text-secondary: #333333;
+  --rf-text-muted: #555555;
+  --rf-primary-button: #111111;
+  --rf-primary-button-text: #ffffff;
+  --rf-secondary-button: rgb(255 255 255 / 0.65);
+  --rf-secondary-button-text: #111111;
+  --rf-status-surface: rgb(0 0 0 / 0.05);
+  --rf-status-border: rgb(0 0 0 / 0.14);
+}
+
+html.dark .rf-app-root {
+  --rf-main-surface: #050505;
+  --rf-card-surface: #151515;
+  --rf-secondary-surface: #1c1c1c;
+  --rf-sidebar-surface: rgb(10 10 10 / 0.88);
+  --rf-navigation-surface: rgb(15 15 15 / 0.88);
+  --rf-input-surface: #0a0a0a;
+  --rf-border: #333333;
+  --rf-text-primary: #ffffff;
+  --rf-text-secondary: #d0d0d0;
+  --rf-text-muted: #a0a0a0;
+  --rf-primary-button: #ffffff;
+  --rf-primary-button-text: #050505;
+  --rf-secondary-button: #0a0a0a;
+  --rf-secondary-button-text: #ffffff;
+  --rf-status-surface: rgb(255 255 255 / 0.08);
+  --rf-status-border: rgb(255 255 255 / 0.18);
+}
+
+.rf-app-root [class*="bg-white"] {
+  background-color: var(--rf-card-surface) !important;
+}
+
+.rf-app-root [class~="bg-slate-50"],
+.rf-app-root [class~="bg-slate-100"],
+.rf-app-root [class~="bg-slate-200"] {
+  background-color: var(--rf-secondary-surface) !important;
+}
+
+html.dark .rf-app-root [class*="bg-slate-950"] {
+  background-color: var(--rf-main-surface) !important;
+}
+
+html.dark .rf-app-root [class*="bg-slate-900"],
+html.dark .rf-app-root [class*="bg-slate-800"] {
+  background-color: var(--rf-card-surface) !important;
+}
+
+.rf-app-root aside [class*="bg-white"] {
+  background-color: var(--rf-sidebar-surface) !important;
+}
+
+.rf-app-root header {
+  background-color: var(--rf-navigation-surface) !important;
+  border-color: var(--rf-border) !important;
+  backdrop-filter: blur(14px);
+}
+
+.rf-app-root [class*="bg-blue-"] {
+  background-color: var(--rf-secondary-surface) !important;
+  border-color: var(--rf-border) !important;
+}
+
+.rf-app-root button[class*="bg-blue-"] {
+  background-color: var(--rf-primary-button) !important;
+  border-color: var(--rf-primary-button) !important;
+  color: var(--rf-primary-button-text) !important;
+}
+
+.rf-app-root button[class*="bg-white"],
+.rf-app-root button[class*="bg-slate-"] {
+  background-color: var(--rf-secondary-button) !important;
+  border-color: var(--rf-border) !important;
+  color: var(--rf-secondary-button-text) !important;
+}
+
+.rf-app-root [class*="border-slate-"],
+.rf-app-root [class*="border-blue-"] {
+  border-color: var(--rf-border) !important;
+}
+
+.rf-app-root [class*="text-blue-"],
+.rf-app-root [class*="text-emerald-"],
+.rf-app-root [class*="text-green-"],
+.rf-app-root [class*="text-red-"],
+.rf-app-root [class*="text-amber-"],
+.rf-app-root [class*="text-yellow-"],
+.rf-app-root [class*="text-orange-"],
+.rf-app-root [class*="text-indigo-"],
+.rf-app-root [class*="text-violet-"],
+.rf-app-root [class*="text-purple-"],
+.rf-app-root [class*="text-cyan-"],
+.rf-app-root [class*="text-teal-"] {
+  color: var(--rf-text-secondary) !important;
+}
+
+.rf-app-root [class~="text-slate-950"],
+.rf-app-root [class~="text-slate-900"],
+.rf-app-root [class~="text-slate-800"] {
+  color: var(--rf-text-primary) !important;
+}
+
+.rf-app-root [class~="text-slate-700"],
+.rf-app-root [class~="text-slate-600"],
+.rf-app-root [class~="text-slate-500"] {
+  color: var(--rf-text-secondary) !important;
+}
+
+.rf-app-root [class~="text-slate-400"] {
+  color: var(--rf-text-muted) !important;
+}
+
+html.dark .rf-app-root [class~="dark:text-slate-900"],
+html.dark .rf-app-root [class~="dark:text-slate-800"],
+html.dark .rf-app-root [class~="dark:text-slate-700"],
+html.dark .rf-app-root [class~="dark:text-slate-600"],
+html.dark .rf-app-root [class~="dark:text-slate-500"] {
+  color: var(--rf-text-secondary) !important;
+}
+
+html.dark .rf-app-root [class~="dark:text-slate-400"],
+html.dark .rf-app-root [class~="dark:text-slate-300"] {
+  color: var(--rf-text-muted) !important;
+}
+
+.rf-app-root [class*="bg-emerald-"],
+.rf-app-root [class*="bg-green-"],
+.rf-app-root [class*="bg-red-"],
+.rf-app-root [class*="bg-amber-"],
+.rf-app-root [class*="bg-yellow-"],
+.rf-app-root [class*="bg-orange-"] {
+  background-color: var(--rf-status-surface) !important;
+}
+
+.rf-app-root [class*="border-emerald-"],
+.rf-app-root [class*="border-green-"],
+.rf-app-root [class*="border-red-"],
+.rf-app-root [class*="border-amber-"],
+.rf-app-root [class*="border-yellow-"],
+.rf-app-root [class*="border-orange-"] {
+  border-color: var(--rf-status-border) !important;
+}
+
+.rf-app-root input,
+.rf-app-root textarea,
+.rf-app-root select {
+  background-color: var(--rf-input-surface) !important;
+  border-color: var(--rf-border) !important;
+  color: var(--rf-text-primary) !important;
+}
+
+.rf-app-root input::placeholder,
+.rf-app-root textarea::placeholder {
+  color: var(--rf-text-muted);
+}
+
+.rf-app-root .bg-white.border-slate-200.rounded-xl {
+  box-shadow: var(--tw-shadow, 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.06));
+  backdrop-filter: blur(12px);
+}
+
+.rf-app-root .bg-white.border-slate-200.rounded-xl:hover {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 12px 28px rgb(0 0 0 / 0.12);
+}
+
+.rf-app-root button.rf-approve-button:not(:disabled) {
+  background-color: #000000 !important;
+  border: 1px solid #000000 !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.rf-app-root button.rf-approve-button:not(:disabled):hover {
+  background-color: #262626 !important;
+  transform: translateY(-1px);
+}
+
+.rf-app-root button.rf-approve-button:disabled {
+  background-color: #525252 !important;
+  border: 1px solid #737373 !important;
+  color: #f5f5f5 !important;
+  opacity: 1 !important;
+}
+
+.rf-app-root .rf-agent-status-completed {
+  color: #15803d !important;
+}
+
+html.dark .rf-app-root .rf-agent-status-completed {
+  color: #4ade80 !important;
+}
+
+.rf-app-root .rf-agent-status-completed-badge {
+  background-color: rgb(34 197 94 / 0.12) !important;
+  border: 1px solid rgb(34 197 94 / 0.28);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+}
+
+.rf-app-root .rf-agent-status-failed {
+  color: #b91c1c !important;
+}
+
+html.dark .rf-app-root .rf-agent-status-failed {
+  color: #f87171 !important;
+}
+
+.rf-app-root .rf-agent-status-failed-badge {
+  background-color: rgb(239 68 68 / 0.1) !important;
+  border: 1px solid rgb(239 68 68 / 0.24);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+}
+
+.rf-app-root .rf-agent-details-panel {
+  --rf-agent-detail-primary: #000000;
+  --rf-agent-detail-secondary: #404040;
+  background-color: #ffffff !important;
+  border-color: #d4d4d4 !important;
+  color: var(--rf-agent-detail-primary);
+}
+
+html.dark .rf-app-root .rf-agent-details-panel {
+  --rf-agent-detail-primary: #ffffff;
+  --rf-agent-detail-secondary: #d4d4d4;
+  background-color: #0a0a0a !important;
+  border-color: #404040 !important;
+}
+
+.rf-app-root .rf-agent-details-panel [class*="text-slate-"],
+.rf-app-root .rf-agent-list-selected [class*="text-slate-"] {
+  color: var(--rf-agent-detail-primary, #000000) !important;
+  opacity: 1 !important;
+}
+
+.rf-app-root .rf-agent-details-panel [class~="text-slate-500"],
+.rf-app-root .rf-agent-details-panel [class~="text-slate-600"],
+.rf-app-root .rf-agent-details-panel [class~="text-slate-400"],
+.rf-app-root .rf-agent-list-selected [class~="text-slate-500"],
+.rf-app-root .rf-agent-list-selected [class~="text-slate-600"],
+.rf-app-root .rf-agent-list-selected [class~="text-slate-400"] {
+  color: var(--rf-agent-detail-secondary, #404040) !important;
+}
+
+html.dark .rf-app-root .rf-agent-details-panel [class*="bg-slate-950"] {
+  background-color: #171717 !important;
+}
+
+.rf-app-root .rf-agent-details-panel [class~="bg-slate-50"] {
+  background-color: #f5f5f5 !important;
+}
+
+html.dark .rf-app-root .rf-agent-details-panel [class~="bg-slate-50"] {
+  background-color: #171717 !important;
+}
+
+.rf-app-root button.rf-agent-list-selected {
+  background-color: #f5f5f5 !important;
+  border-color: #a3a3a3 !important;
+  color: #000000 !important;
+}
+
+html.dark .rf-app-root button.rf-agent-list-selected {
+  background-color: #1a1a1a !important;
+  border-color: #525252 !important;
+  color: #ffffff !important;
+  --rf-agent-detail-primary: #ffffff;
+  --rf-agent-detail-secondary: #d4d4d4;
+}
+
+@keyframes rf-liquid-drift {
+  from {
+    background-position: 0 0, 0 0, 0 0;
+  }
+  to {
+    background-position: 2rem 1rem, -2rem -1.5rem, 1rem 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bg-white.border-slate-200.rounded-xl {
+    transition:
+      transform 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .bg-white.border-slate-200.rounded-xl:hover {
+    transform: translateY(-1px);
+  }
+
+  .rf-app-root button[class*='bg-blue-']:not(:disabled) {
+    transition:
+      transform 180ms ease,
+      filter 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .rf-app-root button[class*='bg-blue-']:not(:disabled):hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+  }
+
+  .rf-app-root button[class*='bg-blue-']:not(:disabled):active {
+    transform: scale(0.985);
+  }
+
+  main > * {
+    animation: rf-page-enter 240ms ease-out both;
+  }
+}
+
+@keyframes rf-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-liquid-fallback {
+    animation: none;
+  }
+}

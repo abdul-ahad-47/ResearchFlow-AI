@@ -1,0 +1,348 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private researcher profile and application preferences for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "institution": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "defaultCitationStyle": {
+          "type": "string",
+          "enum": ["APA", "IEEE", "MLA", "Chicago"]
+        },
+        "politeEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "defaultCitationStyle", "createdAt", "updatedAt"]
+    },
+    "ResearchProject": {
+      "title": "ResearchProject",
+      "description": "A multi-agent academic research project containing execution state, literature synthesis, gap analysis, paper draft, and verification report.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "citationStyle": {
+          "type": "string",
+          "enum": ["APA", "IEEE", "MLA", "Chicago"]
+        },
+        "methodologyPreference": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "hasEmpiricalData": {
+          "type": "boolean"
+        },
+        "empiricalDataSummary": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "selectedModel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "targetSourceCount": {
+          "type": "integer"
+        },
+        "enabledApis": {
+          "type": "object",
+          "description": "Selected academic discovery APIs for this project"
+        },
+        "searchQueries": {
+          "type": "array",
+          "description": "Saved Manager Agent search queries for workflow resumption"
+        },
+        "focusAreas": {
+          "type": "array",
+          "description": "Saved Manager Agent thematic focus areas for workflow resumption"
+        },
+        "shouldSearchArxiv": {
+          "type": "boolean"
+        },
+        "lastError": {
+          "type": "object",
+          "description": "Structured diagnostic detail for the latest agent failure"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "running", "needs_revision", "awaiting_approval", "approved", "failed"]
+        },
+        "userApproved": {
+          "type": "boolean"
+        },
+        "workflowRunCount": {
+          "type": "integer"
+        },
+        "currentPhase": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "planSummary": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "agentStates": {
+          "type": "object",
+          "description": "Map of the six agent statuses and progress messages"
+        },
+        "literatureReview": {
+          "type": "object",
+          "description": "Structured thematic synthesis and study summaries"
+        },
+        "gapAnalysis": {
+          "type": "object",
+          "description": "Identified research gaps and candidate research questions"
+        },
+        "paper": {
+          "type": "object",
+          "description": "Structured 12-part academic manuscript"
+        },
+        "verificationReport": {
+          "type": "object",
+          "description": "Source-based verification and Crossref DOI audit"
+        },
+        "sourceCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "topic",
+        "domain",
+        "citationStyle",
+        "hasEmpiricalData",
+        "status",
+        "userApproved",
+        "workflowRunCount",
+        "currentPhase",
+        "sourceCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResearchSource": {
+      "title": "ResearchSource",
+      "description": "An academic paper metadata/abstract record retrieved from OpenAlex, Crossref, arXiv, or uploaded PDF.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "authors": {
+          "type": "array"
+        },
+        "publicationDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "year": {
+          "type": "integer"
+        },
+        "doi": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "sourceApi": {
+          "type": "string",
+          "enum": ["openalex", "crossref", "arxiv", "semantic_scholar", "uploaded_pdf"]
+        },
+        "contentDepth": {
+          "type": "string",
+          "enum": ["metadata_only", "abstract_available", "full_text_uploaded"]
+        },
+        "abstract": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "extractedNotes": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "venue": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "citationCount": {
+          "type": "integer"
+        },
+        "doiVerified": {
+          "type": "boolean"
+        },
+        "doiVerificationNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "includedInPaper": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "ownerId",
+        "title",
+        "authors",
+        "publicationDate",
+        "year",
+        "doi",
+        "url",
+        "sourceApi",
+        "contentDepth",
+        "abstract",
+        "doiVerified",
+        "includedInPaper",
+        "createdAt"
+      ]
+    },
+    "AgentLogEntry": {
+      "title": "AgentLogEntry",
+      "description": "Timestamped execution log entry for a specialized agent step inside a research project.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agent": {
+          "type": "string",
+          "enum": ["manager", "research", "literature", "gap", "writing", "verification"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "running", "completed", "failed", "needs_revision"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "attempt": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "projectId", "ownerId", "agent", "status", "message", "attempt", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private researcher profile and citation settings scoped strictly to the owning user."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ResearchProject" },
+      "description": "User-owned research projects with structured outputs for all 6 agents."
+    },
+    "/projects/{projectId}/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/ResearchSource" },
+      "description": "Verified academic sources and uploaded PDFs belonging to a parent research project."
+    },
+    "/projects/{projectId}/agentLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AgentLogEntry" },
+      "description": "Immutable execution trace logs per agent step for a parent research project."
+    }
+  }
+}
